@@ -39,7 +39,7 @@ else
     echo "Installed from $RAW_URL: $DEST"
 fi
 
-chmod +x "$DEST"
+chmod 755 "$DEST"
 
 # Patch settings.json
 if [ ! -f "$SETTINGS" ]; then
@@ -53,8 +53,19 @@ if command -v jq &>/dev/null; then
     echo "Updated: $SETTINGS"
 else
     echo ""
-    echo "jq not found — add this to $SETTINGS manually:"
+    echo "Error: jq not found — install is incomplete."
+    echo ""
+    echo "jq is required by the statusline itself, not just by this installer."
+    echo "Without it the statusline renders empty values (no model, no cost, no bars)."
+    echo ""
+    echo "  Debian/Ubuntu:  sudo apt-get install -y jq"
+    echo "  macOS:          brew install jq"
+    echo "  Fedora/RHEL:    sudo dnf install -y jq"
+    echo "  Arch:           sudo pacman -S jq"
+    echo ""
+    echo "Then re-run this installer. To wire it up by hand instead, add to $SETTINGS:"
     echo '  "statusLine": {"type": "command", "command": "bash ~/.claude/statusline-command.sh"}'
+    exit 1
 fi
 
 echo "Done. Restart Claude Code to see the statusline."

@@ -22,7 +22,7 @@ Colors go green → yellow → red as usage crosses 50% and 80%.
 
 ## Requirements
 
-- `jq` — `sudo apt-get install jq` / `brew install jq`
+- `jq` — `sudo apt-get install jq` / `brew install jq` (required at runtime: without it the statusline renders empty values)
 - `git`
 - `awk` (standard on all platforms)
 - `curl` (standard on all platforms, used for update checks)
