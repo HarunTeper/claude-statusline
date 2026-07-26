@@ -35,6 +35,14 @@ Colors go green → yellow → red as usage crosses 50% and 80%.
 bash <(curl -fsSL https://raw.githubusercontent.com/HarunTeper/claude-statusline/main/install.sh)
 ```
 
+This downloads `statusline-command.sh` into `~/.claude/` and patches `~/.claude/settings.json`. No clone needed — `curl … | bash` works too.
+
+**From a clone:**
+
+```bash
+git clone https://github.com/HarunTeper/claude-statusline && cd claude-statusline && bash install.sh
+```
+
 **Manual:**
 
 1. Copy `statusline-command.sh` to `~/.claude/statusline-command.sh`
@@ -53,10 +61,18 @@ That's it — Claude Code picks it up immediately.
 
 ## Updating
 
-When the status line shows `⬆ <version> — git pull && bash install.sh`, a newer release is available. From your local clone:
+When the status line shows `⬆ <version> — git pull && bash install.sh`, a newer release is available.
+
+From a local clone:
 
 ```bash
 git pull && bash install.sh
 ```
 
-This re-copies the latest `statusline-command.sh` to `~/.claude/`. Claude Code picks up the new version on the next render.
+Without a clone, re-run the one-liner:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/HarunTeper/claude-statusline/main/install.sh)
+```
+
+Either way the latest `statusline-command.sh` lands in `~/.claude/`. Claude Code picks up the new version on the next render.

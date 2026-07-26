@@ -42,7 +42,7 @@ When changing the script's output format or adding new fields, update `README.md
 
 ## install.sh
 
-`install.sh` copies `statusline-command.sh` to `~/.claude/` and patches `~/.claude/settings.json` using `jq`. When adding new configuration fields to the statusline, update `install.sh` if any settings need to change as part of installation.
+`install.sh` puts `statusline-command.sh` in `~/.claude/` and patches `~/.claude/settings.json` using `jq`. It works both from a clone (copies the sibling file) and when run remotely via `bash <(curl …)` or `curl … | bash`, where no sibling file exists and it downloads the script from `main` instead. When adding new configuration fields to the statusline, update `install.sh` if any settings need to change as part of installation.
 
 ## Installation (for reference)
 
