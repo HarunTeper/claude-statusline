@@ -13,18 +13,20 @@ RESET='\033[0m'
 
 # ── Parse JSON input ───────────────────────────────────────────────────────────
 model=$(echo "$input" | jq -r '.model.display_name // "unknown"')
-effort=$(echo "$input" | jq -r '.model.reasoning_effort // empty')
+effort=$(echo "$input" | jq -r '.effort.level // empty')
+if [ -z "$effort" ] && [ "$(echo "$input" | jq -r '.fast_mode // false')" = "true" ]; then
+  effort="fast"
+fi
 if [ -z "$effort" ]; then
-  # The live JSON omits reasoning_effort, so fall back to settings.json. Prefer
-  # the explicit effortLevel field; otherwise infer plan/fast from a model suffix.
-  effort=$(jq -r '.effortLevel // empty' "${HOME}/.claude/settings.json" 2>/dev/null)
-  if [ -z "$effort" ]; then
-    settings_model=$(jq -r '.model // empty' "${HOME}/.claude/settings.json" 2>/dev/null)
-    case "$settings_model" in
-      *plan*)  effort="plan" ;;
-      *fast*)  effort="fast" ;;
-    esac
-  fi
+  # settings.json is global, so it must never supply the effort level: every
+  # concurrent session would show whichever value was saved last. Only the
+  # plan/fast model suffixes are read here, because they are global model
+  # config (e.g. opusplan) with no per-session equivalent in the payload.
+  settings_model=$(jq -r '.model // empty' "${HOME}/.claude/settings.json" 2>/dev/null)
+  case "$settings_model" in
+    *plan*)  effort="plan" ;;
+    *fast*)  effort="fast" ;;
+  esac
 fi
 ctx_size=$(echo "$input" | jq -r '.context_window.context_window_size // 0')
 used_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')

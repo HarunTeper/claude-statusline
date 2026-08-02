@@ -11,13 +11,18 @@ A single Bash script (`statusline-command.sh`) that Claude Code runs as a status
 There is no test suite. To manually test the script, pipe a sample JSON payload:
 
 ```bash
-echo '{"model":{"display_name":"Sonnet 4.6","reasoning_effort":null},"context_window":{"context_window_size":200000,"used_percentage":19.3},"rate_limits":{"five_hour":{"used_percentage":13,"resets_at":1714000000},"seven_day":{"used_percentage":20,"resets_at":1714500000}},"cost":{"total_cost_usd":0.88},"workspace":{"current_dir":"."}}' | bash statusline-command.sh
+echo '{"model":{"display_name":"Sonnet 4.6"},"effort":{"level":"high"},"fast_mode":false,"context_window":{"context_window_size":200000,"used_percentage":19.3},"rate_limits":{"five_hour":{"used_percentage":13,"resets_at":1714000000},"seven_day":{"used_percentage":20,"resets_at":1714500000}},"cost":{"total_cost_usd":0.88},"workspace":{"current_dir":"."}}' | bash statusline-command.sh
 ```
 
-To test with `reasoning_effort` set (e.g. plan mode):
+The reasoning effort is per-session and comes from the payload's top-level
+`effort.level` (`low`/`medium`/`high`/`xhigh`/`max`), which is absent when the
+model has no effort parameter. Reading it from `~/.claude/settings.json`
+instead would show every concurrent session the same global default. To test
+the fallbacks, omit `effort` and set `"fast_mode":true`, or point `HOME` at a
+directory whose `.claude/settings.json` has a `plan`/`fast` model suffix:
 
 ```bash
-echo '{"model":{"display_name":"Opus 4.7","reasoning_effort":"plan"},...}' | bash statusline-command.sh
+echo '{"model":{"display_name":"Opus 4.7"},"fast_mode":true,...}' | bash statusline-command.sh
 ```
 
 ## Architecture
@@ -26,7 +31,7 @@ The script is entirely self-contained in `statusline-command.sh`:
 
 1. **Input** — reads the full JSON from stdin into `$input` via `cat`
 2. **Parsing** — extracts fields with `jq` (model, effort, context window, rate limits, cost, workspace dir)
-3. **Effort/mode fallback** — if `reasoning_effort` is absent in the JSON, reads `~/.claude/settings.json` to detect `plan`/`fast` model suffixes
+3. **Effort/mode resolution** — prefers the per-session `effort.level`, then `fast_mode`, both from the payload; only if neither is present does it read `~/.claude/settings.json` to detect `plan`/`fast` model suffixes, which are global model config (e.g. `opusplan`) with no per-session equivalent. The global `effortLevel` setting is deliberately not consulted — it is the default for new sessions, so using it makes every concurrent session display the same stale value
 4. **Git branch** — runs `git rev-parse` against `workspace.current_dir` using `GIT_OPTIONAL_LOCKS=0` to avoid lock contention
 5. **`make_bar PCT LABEL`** — renders a 10-cell block/░ bar with green/yellow/red coloring at 50%/80% thresholds
 6. **`format_resets_at UNIX_TIMESTAMP`** — formats a reset time as `HH:MM (NhNNm)` countdown; when the reset is a day or more away (e.g. the 7-day limit) it prefixes the weekday and uses a `NdNh` countdown (e.g. `Sat 22:14 (3d8h)`). Weekday is forced to English via `LC_ALL=C`. Cross-platform (GNU `date -d` with BSD `date -r` fallback)
