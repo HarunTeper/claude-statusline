@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-VERSION="v1.3"
+VERSION="v1.4"
 input=$(cat)
 
 # ── ANSI color codes ───────────────────────────────────────────────────────────
